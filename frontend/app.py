@@ -1378,6 +1378,15 @@ def trellis_generate(image_prompt):
         print(f'[trellis_generate] vllm_stop_response: {vllm_stop_response} ...')
         logging.info(f'[trellis_generate] vllm_stop_response: {vllm_stop_response} ...')
 
+        print(f'[llm_prompt] >> got response != 200 ... stopping video ...')
+        logging.info(f'[llm_prompt] >> got response != 200 ... stopping video ...')
+        container_video_stop_response = requests.post(BACKEND_URL, json={
+            "method":"restart",
+            "model":"container_video"
+        }, timeout=60)
+        print(f'[llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
+        logging.info(f'[llm_prompt] >> container_video_stop_response: {container_video_stop_response}')
+
 
         print(f'[trellis_generate] IMAGE_URL ... {IMAGE_URL}')
         logging.info(f'[trellis_generate] IMAGE_URL ... {IMAGE_URL}')
@@ -2272,7 +2281,7 @@ custom_html = """
     <meta name="description" content="FREE video/image/LLM AI! No Sign-Up. No monthly subscription.">
     <meta name="keywords" content="web application, e-commerce, social media marketing, bots, data analysis, hire coder, javascript, python, react, ai, nginx, laravel, linux">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/x-icon" href="./favicon.ico">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
     <style>
         :root {
@@ -2292,7 +2301,7 @@ custom_html = """
 
 def create_app():
 
-    with gr.Blocks(title="NAI9", head=custom_html) as app:
+    with gr.Blocks(title="NAI9", head=custom_html, favicon_path="favicon.ico") as app:
 
         # start
         fish_state = gr.State([])
@@ -2684,26 +2693,30 @@ def create_app():
 
 
             with gr.TabItem("3D", id=4):
-
-                with gr.Row():
+                trells_output = gr.Video(value=None, label="Video", show_label=False, visible=False)
+                
+                with gr.Row(visible=True) as row_3d_input:
                     trellis_input = gr.Image(label="Upload Image", type="filepath")
-                    trellis_input_path = gr.Textbox(visible=True)    
+                    trellis_input_path = gr.Textbox(visible=False)    
+                    
+                with gr.Row(visible=True) as row_3d_generate:
+                    trellis_output_path = gr.Textbox(visible=False)  
+                    btn_trellis_generate = gr.Button("IMAGE TO 3D")
 
-                    trells_output = gr.Video(value='/tmp/horse.mp4', label="Video", show_label=False, visible=True)
-                    trells_output2 = gr.Video(value='./tmp/horse.mp4', label="Video", show_label=False, visible=True)
-                    trellis_output_path = gr.Textbox(visible=True)  
-                    btn_trellis_generate = gr.Button("Generate")
 
-
-                    btn_trellis_generate.click(
-                        get_trellis_image_path,
-                        trellis_input,
-                        trellis_input_path
-                    ).then(
-                        trellis_generate,
-                        trellis_input_path,
-                        [trells_output,trellis_output_path]
-                    )
+                btn_trellis_generate.click(
+                    get_trellis_image_path,
+                    trellis_input,
+                    trellis_input_path
+                ).then(
+                    lambda: gr.update(visible=True), 
+                    None, 
+                    trells_output
+                ).then(
+                    trellis_generate,
+                    trellis_input_path,
+                    [trells_output,trellis_output_path]
+                )
 
             with gr.TabItem("VIP", id=5):
 
@@ -2816,9 +2829,9 @@ def create_app():
                 gpu_dataframe = gr.Dataframe()
             with gr.Accordion(("Disk information"), open=False) as acc_disk_dataframe:
                 disk_dataframe = gr.Dataframe()
-            with gr.Accordion(("vLLM information"), open=False) as acc_vllm_dataframe:
+            with gr.Accordion(("Pipeline information"), open=False) as acc_vllm_dataframe:
                 vllm_dataframe = gr.Dataframe()
-            with gr.Accordion(("fish information"), open=False) as acc_fish_dataframe:
+            with gr.Accordion(("fish information"), open=False, visible=False) as acc_fish_dataframe:
                 fish_dataframe = gr.Dataframe()
 
 
