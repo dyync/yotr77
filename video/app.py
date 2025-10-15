@@ -146,6 +146,7 @@ def generate_video(model_id, input_image_path, device, torch_dtype, variant,
                   decode_chunk_size=8, motion_bucket_id=180, noise_aug_strength=0.1,
                   output_path="olol.mp4", fps=10):  # Changed path
     try:
+        global current_model
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_video] trying to load pipeline: {model_id}')
         load_pipeline(model_id, device, torch_dtype, variant)
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generate_video] Pipeline loaded!')
